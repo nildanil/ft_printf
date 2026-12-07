@@ -1,91 +1,71 @@
+NAME		= libftprintf.a
 
-NAME = libftprintf.a
+CC			= cc
+CFLAGS		= -Wall -Wextra -Werror
+AR			= ar rcs
+RM			= rm -rf
 
-CC = cc
-CFLAGS = -Wall -Wextra -Werror
-AR = ar
-ARFLAGS = rcs
+OBJDIR		= obj
 
-OBJDIR = obj
+SRCS		= ft_printf.c \
+			  core/ft_output.c \
+			  core/ft_scan.c \
+			  dispatch/ft_dispatch.c \
+			  dispatch/ft_char.c \
+			  dispatch/ft_string.c \
+			  dispatch/ft_decimal.c \
+			  dispatch/ft_pointer.c \
+			  dispatch/ft_hex.c
 
-CORE = core/ft_output.c \
-       core/ft_scan.c
+BONUS_SRCS	= ft_printf_bonus.c \
+			  core/ft_output.c \
+			  core/ft_scan.c \
+			  core/ft_scan_bonus.c \
+			  dispatch/ft_dispatch.c \
+			  dispatch/ft_char.c \
+			  dispatch/ft_string.c \
+			  dispatch/ft_decimal.c \
+			  dispatch/ft_pointer.c \
+			  dispatch/ft_hex.c \
+			  parser/ft_process_bonus.c \
+			  parser/ft_parse_bonus.c \
+			  parser/ft_flags_bonus.c \
+			  parser/ft_width_bonus.c \
+			  parser/ft_precision_bonus.c
 
-DISPATCH = dispatch/ft_dispatch.c \
-           dispatch/ft_char.c \
-           dispatch/ft_string.c \
-           dispatch/ft_decimal.c \
-           dispatch/ft_pointer.c \
-           dispatch/ft_hex.c
-
-BONUS_DISPATCH = dispatch/ft_dispatch_bonus.c \
-                 dispatch/ft_numeric_bonus.c \
-                 dispatch/ft_padding_bonus.c \
-                 dispatch/ft_string_bonus.c \
-                 dispatch/ft_pointer_bonus.c
-BONUS_CORE = core/ft_scan_bonus.c
-
-BONUS_PARSER = parser/ft_process_bonus.c \
-               parser/ft_parse_bonus.c \
-               parser/ft_flags_bonus.c \
-               parser/ft_width_bonus.c \
-               parser/ft_precision_bonus.c
-
-BONUS_FORMAT =
-
-COMMON_SRCS = $(CORE) $(DISPATCH)
-
-SRCS = ft_printf.c $(COMMON_SRCS)
-
-BONUS_SRCS = ft_printf_bonus.c \
-             $(COMMON_SRCS) \
-             $(BONUS_CORE) \
-             $(BONUS_PARSER) \
-             $(BONUS_FORMAT)
-
-OBJS = $(addprefix $(OBJDIR)/mandatory/,$(SRCS:.c=.o))
-BONUS_OBJS = $(addprefix $(OBJDIR)/bonus/,$(BONUS_SRCS:.c=.o))
-
-MANDATORY_LIB = $(OBJDIR)/mandatory/libftprintf.a
-BONUS_LIB = $(OBJDIR)/bonus/libftprintf.a
-
-DEPS = $(OBJS:.o=.d) $(BONUS_OBJS:.o=.d)
+OBJS		= $(addprefix $(OBJDIR)/, $(SRCS:.c=.o))
+BONUS_OBJS	= $(addprefix $(OBJDIR)/, $(BONUS_SRCS:.c=.o))
+DEPS		= $(OBJS:.o=.d) $(BONUS_OBJS:.o=.d)
 
 all: $(NAME)
 
 $(NAME): $(OBJS)
-	$(AR) $(ARFLAGS) $(NAME) $(OBJS)
+	$(RM) .bonus
+	$(AR) $(NAME) $(OBJS)
 
-bonus: $(BONUS_LIB)
-	@cmp -s $(BONUS_LIB) $(NAME) || cp $(BONUS_LIB) $(NAME)
+bonus: .bonus
 
-$(MANDATORY_LIB): $(OBJS)
-	$(AR) $(ARFLAGS) $@ $^
+.bonus: $(BONUS_OBJS)
+	$(RM) $(NAME)
+	$(AR) $(NAME) $(BONUS_OBJS)
+	@touch .bonus
 
-$(BONUS_LIB): $(BONUS_OBJS)
-	$(AR) $(ARFLAGS) $@ $^
-
-$(OBJDIR)/mandatory/%.o: %.c
+$(OBJDIR)/%.o: %.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -MMD -MP -c $< -o $@
 
-$(OBJDIR)/bonus/%.o: %.c
-	@mkdir -p $(dir $@)
-	$(CC)  $(CFLAGS) -MMD -MP -c $< -o $@
-
-test: all
-	$(CC) $(CFLAGS) \
-		tests/test_mandatory.c $(NAME) -o test_printf
-	./test_printf
-
 clean:
-	rm -rf $(OBJDIR)
+	$(RM) $(OBJDIR)
 
 fclean: clean
-	rm -f $(NAME) test_printf test_parser_bonus
+	$(RM) $(NAME) .bonus test_printf
 
 re: fclean all
 
+test: all
+	$(CC) $(CFLAGS) tests/test_mandatory.c $(NAME) -o test_printf
+	./test_printf
+
 -include $(DEPS)
 
-.PHONY: all bonus test clean fclean re
+.PHONY: all bonus clean fclean re test
