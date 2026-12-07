@@ -51,8 +51,10 @@ BONUS_LIB = $(OBJDIR)/bonus/libftprintf.a
 
 DEPS = $(OBJS:.o=.d) $(BONUS_OBJS:.o=.d)
 
-all: $(MANDATORY_LIB)
-	@cmp -s $(MANDATORY_LIB) $(NAME) || cp $(MANDATORY_LIB) $(NAME)
+all: $(NAME)
+
+$(NAME): $(OBJS)
+	$(AR) $(ARFLAGS) $(NAME) $(OBJS)
 
 bonus: $(BONUS_LIB)
 	@cmp -s $(BONUS_LIB) $(NAME) || cp $(BONUS_LIB) $(NAME)
