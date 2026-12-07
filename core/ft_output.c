@@ -10,7 +10,7 @@ int	ft_emit(int *total, const char *str, size_t len)
 		written = write(1, str, len);
 		if (written <= 0)
 			return (-1);
-		total += written;
+		*total += written;
 		str += written;
 		len -= written;
 	}
